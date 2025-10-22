@@ -1,0 +1,12 @@
+transformers
+librosa
+torch
+glob
+pandas
+accelerate
+numpy
+evaluate
+matplotlib
+datasets
+sklearn
+openpyxl

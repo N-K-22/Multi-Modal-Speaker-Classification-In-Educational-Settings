@@ -1,5 +1,5 @@
 import matplotlib.pyplot as plt
-from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, classification_report, precision_recall_fscore_support, precision_score, recall_score, f1_score
+from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, classification_report, precision_score, recall_score, f1_score
 import numpy as np
 import sys
 
@@ -51,8 +51,12 @@ def verify_confusion_matrix_datastructure(truth,prediction):
                 matrix[0,0] += 1
     print(f"{matrix[0]}\n{matrix[1]}")
         
-
-
+def statistics(truth,numerical_guess):
+    report = classification_report(truth,numerical_guess)
+    precision = precision_score(truth, numerical_guess)
+    recall = recall_score(truth, numerical_guess)
+    f1 = f1_score(truth, numerical_guess)
+    return {"performance":report,"precision":precision,"recall":recall, "f1":f1}
 
 
 
@@ -60,13 +64,11 @@ if "__name__" == "__main__":
     #initiate 2 arrays of equal length where there is more true positives  ---> using a for loops, load in these values
     #call the display functions
 
-    #call teh matrix verification function
+    #call the matrix verification function
     #visually compare the 2 results
 
 
     #initiate 2 arrays of equal length where there are more true negatives  ---> using a for loops, load in these values
     #initiate 2 arrays of equal length where there are more false negatives  ---> using a for loops, load in these values
     #initiate 2 arrays of equal length where there are more false positives  ---> using a for loops, load in these values
-
-
-
+    pass
