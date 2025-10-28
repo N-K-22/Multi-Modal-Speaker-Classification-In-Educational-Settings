@@ -7,6 +7,7 @@ from enum import Enum
 class ModelStatus(Enum):
     TRAIN = "train"
     EVALUATE = "evaluate"
+    
 class MultiModal_Training():
     def __init__(self):
         self.device  = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
