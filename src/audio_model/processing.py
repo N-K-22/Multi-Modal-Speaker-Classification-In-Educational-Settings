@@ -1,3 +1,13 @@
+
+
+
+
+label2id = {"TEACHER":0, "STUDENT": 1}
+id2label = {0:"TEACHER", 1:"STUDENT"}
+
+
+
+
 import glob
 import librosa
 wav_files = glob.glob("processed_wav/*/*.wav")
@@ -61,11 +71,6 @@ def compute_metrics(eval_pred):
     print(f"Accumulated Stats Summary: \n {stats}")
     return stats
 
-label2id = {"TEACHER":0, "STUDENT": 1}
-id2label = {0:"TEACHER", 1:"STUDENT"}
-
-print(f"Labels : {label2id}")
-print(f"ID: {id2label}")
 
 
 
@@ -100,3 +105,7 @@ final_dataset = temp_dataset.map(preprocess_function, remove_columns=["audio", "
 final_dataset = final_dataset.map(speaker_labeling,batched=True)
 print(final_dataset)
 print(set(final_dataset['labels']))
+
+
+class Audio_Dataset():
+    pass

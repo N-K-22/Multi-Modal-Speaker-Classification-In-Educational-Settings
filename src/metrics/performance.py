@@ -62,13 +62,42 @@ def statistics(truth,numerical_guess):
 
 if "__name__" == "__main__":
     #initiate 2 arrays of equal length where there is more true positives  ---> using a for loops, load in these values
-    #call the display functions
+    true = [1,1,1,1,1,1,1,0,0,0,0,0,0,0]
+    predictions = np.ones(14) 
+    for i in range(10,14):
+        predictions[i] = 0
+    print(f"True: {true} \n Predictions:{predictions}")    
+    blue_colored_display_performance(true,predictions)     #call the display functions
+    vridis_colored_display_performace(true,predictions) #call the display functions
+    verify_confusion_matrix_datastructure(true,predictions)  #call the matrix verification function
+    print(statistics(true,predictions)) #visually and mathematically compare the 2 results
 
-    #call the matrix verification function
-    #visually compare the 2 results
 
 
     #initiate 2 arrays of equal length where there are more true negatives  ---> using a for loops, load in these values
+    predictions = np.zeros(14)
+    for i in range(4):
+        predictions[i] = 1
+    print(f"True: {true} \n Predictions:{predictions}")
+    blue_colored_display_performance(true,predictions)
+    vridis_colored_display_performace(true,predictions)
+    verify_confusion_matrix_datastructure(true,predictions)
+    print(statistics(true,predictions))
+
+
     #initiate 2 arrays of equal length where there are more false negatives  ---> using a for loops, load in these values
+    predictions = [0,0,0,0,0,1,1,1,1,1,0,0,0,0]
+    print(f"True: {true} \n Predictions:{predictions}")
+    blue_colored_display_performance(true,predictions)
+    vridis_colored_display_performace(true,predictions)
+    verify_confusion_matrix_datastructure(true,predictions)
+    print(statistics(true,predictions))    
+
+
     #initiate 2 arrays of equal length where there are more false positives  ---> using a for loops, load in these values
-    pass
+    predictions = [1,1,1,1,1,0,0,0,0,0,1,1,1,1]
+    print(f"True: {true} \n Predictions:{predictions}")
+    blue_colored_display_performance(true,predictions)
+    vridis_colored_display_performace(true,predictions)
+    verify_confusion_matrix_datastructure(true,predictions)
+    print(statistics(true,predictions))    
