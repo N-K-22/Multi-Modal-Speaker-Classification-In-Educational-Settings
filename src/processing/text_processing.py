@@ -195,7 +195,8 @@ class TextProcessing():
 
         list_of_end_times = []
         list_list = []
-        dictionary_filenames = {}
+        self.dictionary_filenames = {}
+        processed_files = []
         for j in range(len(transcript_content_based_on_filename)):
             transcript = transcript_content_based_on_filename[j]
 
@@ -216,45 +217,43 @@ class TextProcessing():
             list_list.append(list_of_end_times)
             filename = f"{j}_processed_data.xlsx"
             item = {filename:list_of_transcript_filenames[j]}
-            dictionary_filenames.update(item)
+            self.dictionary_filenames.update(item)
             transcript_content_based_on_filename[j].to_excel(filename,index=False)
+            processed_files.append(filename)
+            transcript_content_based_on_filename = []
+            for i in range(len(processed_files)):
+                transcript = processed_files[i]
+                df = pd.read_excel(transcript, usecols=['Transcript'],skiprows=0) #or can replace usecols with teh index number
+                df['End Time'] = None
+                transcript_content_based_on_filename.append(df)
+            list_of_dataframes = []
+            for i in range(len(processed_files)): ####extracting all of the time stamps out
+                list_of_end_times = []
+                df = pd.read_excel(processed_files[i],skiprows=0)
+                for index, row in df.iterrows():
+                    list_of_end_times.append(str(row['Start Time']))
+                    print(f"Extracted Start Time: {str(row['Start Time'])}")
+                list_of_end_times.append("End")
+                list_of_dataframes.append(list_of_end_times)
 
-                
-
-
-
-
-
-        print("List of Transcripts Pre-Processed: ", processed_files)
-        transcript_content_based_on_filename = []
-        for i in range(len(processed_files)):
-            transcript = processed_files[i]
-            df = pd.read_excel(transcript, usecols=['Transcript'],skiprows=0) #or can replace usecols with teh index number
-            df['End Time'] = None
-            transcript_content_based_on_filename.append(df)
-        list_of_dataframes = []
-        for i in range(len(processed_files)): ####extracting all of the time stamps out
-            list_of_end_times = []
-            df = pd.read_excel(processed_files[i],skiprows=0)
-            for index, row in df.iterrows():
-                list_of_end_times.append(str(row['Start Time']))
-                print(f"Extracted Start Time: {str(row['Start Time'])}")
-            list_of_end_times.append("End")
-            list_of_dataframes.append(list_of_end_times)
-
-        end_timestamp = ""
-        for i in range(len(processed_files)):
-            transcript = pd.read_excel(processed_files[i])
-            print(f"Original file name: {processed_files[i]}")
-            for index,row in transcript.iterrows():
-                print(f"Index value: {index}")
-                end_timestamp = list_of_dataframes[i][index+1]
-                transcript.at[index,'End Time'] = end_timestamp
-            temp = processed_files[i].split("/",1)
-            name = temp[0] + "/combined_" + temp[1]
-            print(f"New Filename: {name}")
-            transcript.to_excel(name,index=False)
+            end_timestamp = ""
+            for i in range(len(processed_files)):
+                transcript = pd.read_excel(processed_files[i])
+                print(f"Original file name: {processed_files[i]}")
+                for index,row in transcript.iterrows():
+                    print(f"Index value: {index}")
+                    end_timestamp = list_of_dataframes[i][index+1]
+                    transcript.at[index,'End Time'] = end_timestamp
+                temp = processed_files[i].split("/",1)
+                name = temp[0] + "/combined_" + temp[1]
+                print(f"New Filename: {name}")
+                transcript.to_excel(name,index=False)
 
 
 
-
+if __name__ == "__main__":
+    #create a text processing class
+    # extract the filename that is to be run
+    # put it through the different functions until you run the filenaming funciton last
+    # visually inspect and print out the dictionary filename to help with the inspection
+    pass
