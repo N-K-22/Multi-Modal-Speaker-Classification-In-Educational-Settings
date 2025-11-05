@@ -27,3 +27,14 @@ class MultiModalClassifier(nn.Module):
         self.fused = torch.cat([audio_embedding,text_embedding],dim=-1)
         logits_output = self.fusion_layer(self.fused)
         return logits_output
+
+
+#pay attention to which layer I am taking
+
+
+#late fusion --> last layer --> probability of teacher and student --> might not fully capture importance
+#medium fusion --> interact --> take attention between 2 models --> connect and interact with each between models
+#early fusion --> take encoding through a simple linear layer --> send into transformer together --> try this first 
+
+#better to connect all resources first to BERT transformers first
+#1-D layer --> CNN --> EARLY FUSION

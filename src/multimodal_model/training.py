@@ -2,11 +2,24 @@ from src.multimodal_model.model import MultiModalClassifier
 import torch
 import torch.nn as nn
 from src.multimodal_model.dataset_processing import Dataset_Setup
-from enum import Enum
+from src.ENUM.model_status import ModelStatus
 
-class ModelStatus(Enum):
-    TRAIN = "train"
-    EVALUATE = "evaluate"
+# Implement the AIAI dataloader first but only use one example (dataset[0]) just to help yourself work out how to load transcripts in the dataloader and how to use them
+# Your pseudo code should be
+# ```bash
+# # Load my model
+# # Load my optimizer (AdamW is good)
+# for (image, timestamp, transcript, audio, label) in tqdm(train_loader, total=train_loader):
+#         # preprocess the transcript
+#         logits = model(....)
+#         # basic loss stuff that you always put along with get_loss representing whatever your loss function is
+#         loss = get_loss(....)
+#         loss.backward()
+#         total_loss += loss.item()
+#         optimizer.step()
+#         optimizer.zero_grad()
+#         # Do some kind of printing of the accuracy and average loss
+# ```
     
 class MultiModal_Training():
     def __init__(self):
@@ -23,8 +36,9 @@ class MultiModal_Training():
             self.model.train()
         if status.strip().lower() == ModelStatus.EVALUATE:
             self.model.evaluate()
-    def train_model(self):
 
+    def train_model(self):
+        
 
 for epoch in range(5):
     total_loss = 0

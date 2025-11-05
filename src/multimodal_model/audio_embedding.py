@@ -31,9 +31,22 @@ class Audio_Embedding():
             inputs = self.audio_feature_extractor(audio_data, sampling_rate=44100,max_length=50000,padding=True,  truncation=True,return_tensors='pt') # pad to longest in batch
             with torch.no_grad():
                 outputs = self.audio_model(**inputs,  output_hidden_states=True)
-                embeddings = outputs.hidden_states[-1].mean(dim=1)
+                embeddings = outputs.hidden_states[-1].mean(dim=1) 
                 return embeddings
         except Exception as e:
             print(e)
             return None
         
+
+#pay attention to which layer I am taking
+
+
+#late fusion --> last layer --> probability of teacher and student --> might not fully capture importance
+#medium fusion --> interact --> take attention between 2 models --> connect and interact with each between models
+#early fusion --> take encoding through a simple linear layer --> send into transformer together --> try this first 
+
+#better to connect all resources first to BERT transformers first
+#1-D layer --> CNN --> EARLY FUSION
+
+
+#

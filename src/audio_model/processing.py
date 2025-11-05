@@ -1,6 +1,6 @@
 
 
-
+import torch
 
 label2id = {"TEACHER":0, "STUDENT": 1}
 id2label = {0:"TEACHER", 1:"STUDENT"}
@@ -76,16 +76,7 @@ def compute_metrics(eval_pred):
 
 def preprocess_function(examples):
     audio_arrays = examples["audio"]  # List of audio arrays
-    inputs = audio_feature_extractor(
-        audio_arrays,
-        sampling_rate=22050,
-        max_length=50000,
-        #truncation=True,
- #       padding="max_length",  # Make sure everything has same length
-        padding=True,  # pad to longest in batch
-        truncation=True  # still prevents overlong clips
-    )
-
+    inputs = audio_feature_extractor(audio_arrays,sampling_rate=22050,max_length=50000,padding=True)
     return {
         "input_values": inputs["input_values"],
         "labels": [int(lbl) for lbl in examples["speaker"]]

@@ -1,4 +1,3 @@
-!pip install soundfile
 import soundfile as sf
 
 ###prediction and looking at how it performs
