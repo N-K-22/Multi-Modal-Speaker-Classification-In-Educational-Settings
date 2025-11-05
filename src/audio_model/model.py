@@ -10,6 +10,7 @@ def get_speaker_truth(filepath):
     split = filepath.split("SPEAKER",1)
     return split[1][0]
 
+
 for i in range(500,len(wav_files)):
         try:
             audio_path = wav_files[i]

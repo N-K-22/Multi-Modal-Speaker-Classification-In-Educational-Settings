@@ -31,20 +31,20 @@ class Text_Dataset():
 
         print("Training and Testing Components of the dataset are set up. Time to verify the counts....")
         print("Defined 2 variables to hold the training and testing splits in the datasets")
-        train_split = split['train']
-        test_split = split['test']
+        self.train_split = split['train']
+        self.test_split = split['test']
         print("Setting up labels.....")
         id2label = {0: "TEACHER", 1: "STUDENT"}
         label2id = {"TEACHER": 0, "STUDENT": 1}
         print(id2label)
         print(label2id)
         print("Checking that label distribution is proper across the training and testing dataset split")
-        print(f"Training dataset: Teacher(0): {train_split['labels'].count(0)}")
-        print(f"Training dataset: Student(s)(1): {train_split['labels'].count(1)}")
-        print(f"Testing dataset: Teacher(0): {test_split['labels'].count(0)}")
-        print(f"Testing dataset: Student(s)(1): {test_split['labels'].count(1)}")
-        print(f"Total labels: {train_split['labels'].count(0) + train_split['labels'].count(1)+ test_split['labels'].count(0) +test_split['labels'].count(1) }")
-        return train_split, test_split
+        print(f"Training dataset: Teacher(0): {self.train_split['labels'].count(0)}")
+        print(f"Training dataset: Student(s)(1): {self.train_split['labels'].count(1)}")
+        print(f"Testing dataset: Teacher(0): {self.test_split['labels'].count(0)}")
+        print(f"Testing dataset: Student(s)(1): {self.test_split['labels'].count(1)}")
+        print(f"Total labels: {self.train_split['labels'].count(0) + self.train_split['labels'].count(1)+ self.test_split['labels'].count(0) +self.test_split['labels'].count(1) }")
+        return self.train_split, self.test_split
 
 
 if __name__ == "__main__":
