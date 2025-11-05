@@ -176,12 +176,12 @@ class TextProcessing():
             df.replace('',np.nan,inplace=True)
             df.dropna(how='any',inplace=True)
             df.to_excel(dataset[i],index=False)
+
     def filenaming(self,list_of_transcript_filenames):
         for i in range(len(list_of_transcript_filenames)):
             transcript = list_of_transcript_filenames[i]
             df = pd.read_excel(transcript, usecols=['Transcript'],skiprows=0) #or can replace usecols with teh index number
             #convert the dataframe in pandas to a list of documents
-            #print(type(temp_transcript_content)) #debugging purposes
             df["Speaker Based On Transcript Labels"] = None
             df["Start Time"] = None
             transcript_content_based_on_filename.append(df)
@@ -252,8 +252,8 @@ class TextProcessing():
 
 
 if __name__ == "__main__":
-    #create a text processing class
-    # extract the filename that is to be run
-    # put it through the different functions until you run the filenaming funciton last
-    # visually inspect and print out the dictionary filename to help with the inspection
-    pass
+    processor = TextProcessing()
+    files = glob.glob("raw_text_data/*.xlsx")
+    processor.filenaming(files)
+    print(f"Dictionary of files: \n {processor.dictionary_filenames}")
+    print("Finished Processing Text Transcripts")

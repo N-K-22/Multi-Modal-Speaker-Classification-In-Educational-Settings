@@ -61,7 +61,7 @@ class AudioProcessing():
 
     def update_transcripts(self,temp_audio_filename):
         raw_text_transcript_title, self.number , processed_text_transcript_title = self.get_filemapping(temp_audio_filename) #getting the raw transcript name
-        print(f"Processed file Number: {self.number}, Raw File Name for Audio: {temp_audio_filename}, Transcript title: {processed_text_transcropt_title} ") #printing out for visual verification
+        print(f"Processed file Number: {self.number}, Raw File Name for Audio: {temp_audio_filename}, Transcript title: {processed_text_transcript_title} ") #printing out for visual verification
         df = pd.read_excel(processed_text_transcript_title, skiprows=0)
         self.label_speaker = []
         self.label_start = []
@@ -79,6 +79,7 @@ class AudioProcessing():
             self.label_end.append(row['End Time'])
             self.label_start.append(row['Start Time'])
         return processed_text_transcript_title
+    
     def load_audio(self,temp_audio_filename):
         self.audio = AudioSegment.from_file(temp_audio_filename,format="mp3") #updates audio file format
 

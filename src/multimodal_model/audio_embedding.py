@@ -25,8 +25,19 @@ class Audio_Embedding():
             print(e)
             return None
     
-    def audio_embedding(self,filepath):
+    def audio_embedding_filepath(self,filepath):
         audio_data = self.get_audio(filepath)
+        try:
+            inputs = self.audio_feature_extractor(audio_data, sampling_rate=44100,max_length=50000,padding=True,  truncation=True,return_tensors='pt') # pad to longest in batch
+            with torch.no_grad():
+                outputs = self.audio_model(**inputs,  output_hidden_states=True)
+                embeddings = outputs.hidden_states[-1].mean(dim=1) 
+                return embeddings
+        except Exception as e:
+            print(e)
+            return None
+        
+    def audio_embedding(self,audio_data):
         try:
             inputs = self.audio_feature_extractor(audio_data, sampling_rate=44100,max_length=50000,padding=True,  truncation=True,return_tensors='pt') # pad to longest in batch
             with torch.no_grad():

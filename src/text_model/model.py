@@ -58,4 +58,6 @@ class TextModel():
         print(statistics(truth,numerical_guess))
 
 
-
+if __name__ == "__main__":
+    model = TextModel()
+    model.run_model()

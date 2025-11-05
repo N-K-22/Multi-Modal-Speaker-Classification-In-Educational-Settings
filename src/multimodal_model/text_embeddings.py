@@ -22,3 +22,10 @@ class Text_Embedding():
             outputs = self.text_model(**inputs, output_hidden_states=True)
             embeddings = outputs.hidden_states[-1].mean(dim=1)
             return embeddings
+        
+    def text_embedding(self,transcript):
+        inputs = self.text_tokenizer(transcript, return_tensors='pt',truncation=True,padding=True, max_length=512)
+        with torch.no_grad():
+            outputs = self.text_model(**inputs, output_hidden_states=True)
+            embeddings = outputs.hidden_states[-1].mean(dim=1)
+            return embeddings

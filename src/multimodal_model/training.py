@@ -1,9 +1,16 @@
-from src.multimodal_model.model import MultiModalClassifier
 import torch
 import torch.nn as nn
+import sys
+import os
+from tqdm import tqdm
+
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
 from src.multimodal_model.dataset_processing import Dataset_Setup
 from src.ENUM.model_status import ModelStatus
-
+from src.multimodal_model.audio_embedding import Audio_Embedding
+from src.multimodal_model.text_embeddings import Text_Embedding
+from src.multimodal_model.model import MultiModalClassifier
 # Implement the AIAI dataloader first but only use one example (dataset[0]) just to help yourself work out how to load transcripts in the dataloader and how to use them
 # Your pseudo code should be
 # ```bash
@@ -30,6 +37,8 @@ class MultiModal_Training():
         self.guess = []
         self.fine_truth =[]
         self.DATASET = Dataset_Setup()
+        self.audio_embedder = Audio_Embedding()
+        self.text_embedder = Text_Embedding()
 
     def set_status(self,status):
         if status.strip().lower() == ModelStatus.TRAIN:
@@ -37,31 +46,20 @@ class MultiModal_Training():
         if status.strip().lower() == ModelStatus.EVALUATE:
             self.model.evaluate()
 
-    def train_model(self):
-        
+    def train_model(self,train_loader):
+        total_loss = 0
+        for (image,timestamp,transcript, audio,label) in tqdm(train_loader, total=train_loader):
+            audio_embedding = self.audio_embedder.audio_embedding(audio_data=audio)
+            text_embedding = self.text_embedder.text_embedding(transcript=transcript)
+            if audio_embedding != None and text_embedding != None:
+                logits = self.model(audio_embedding, text_embedding)
+                loss = self.criterion(logits, label) #might need to look into possible errors
+                loss.backward()
+                total_loss += loss.item()
+                self.optimizer.step()
+                self.optimizer.zero_grad()
+                prediction = torch.argmax(logits, axis=-1).item()
+                print(f"Prediction: {prediction}, Truth:{label}")
+                
 
-for epoch in range(5):
-    total_loss = 0
-    for index in range(len(te)):
-        audio_emb = te[index].to(device)
-        text_emb = ae[index].to(device)
-        logits = model(audio_emb, text_emb)
-        label = torch.tensor(truth[index], dtype=torch.long).to(device)
-        prediction = torch.argmax(logits, axis=-1).item()
-        print(f"Prediction: {prediction}, Truth:{truth[index]}")
-       # loss = criterion(logits, label.unsqueeze(0))  # Remove unsqueeze from logits
-        #loss = criterion(logits, label.unsqueeze(0))  # Remove batch dim from logits
-        loss = criterion(logits, label.unsqueeze(0))
-        optimizer.zero_grad()
-        loss.backward()
-        optimizer.step()
-        total_loss += loss.item()
-        #print(f"Output: {output}")
-        if True:
-            guess.append(prediction)
-            fine_truth.append(truth[index])
-    print("EPOCH FINISHED!!!")
-print(f"Loss: {total_loss}")
-          
 
-    
