@@ -14,22 +14,10 @@ torch.backends.cudnn.benchmark = False
 torch.backends.cudnn.deterministic = True
 torch.cuda.manual_seed_all(seed)
 
-class TransformerEncoder(nn.Module):
+class TransformerCNN(nn.Module):
     def __init__(self, batch_size,number_features, audio_encoder,audio_tokenizer,text_encoder,text_tokenizer, audio_dim,text_dim,fusion_dim,num_classes=2,hidden_dim=None):
-        super(TransformerEncoder,self).__init__()
-        self.conv1 = nn.Sequential(
-            nn.Conv1d(number_features,audio_dim,kernel_size=3,stride=1),
-            nn.BatchNorm1d(audio_dim),
-            nn.ReLU(),
-            nn.MaxPool1d(3),
-            nn.Flatten(),
-            nn.Linear(audio_dim*((audio_dim-5)//3+1),hidden_dim) #recalculate the math
-        )
-        self.audio_encoder =  nn.Sequential(
-            nn.Linear(hidden_dim,audio_dim),
-            nn.ReLU()
-        )
-
+        super(TransformerCNN,self).__init__()
+        self.audio_encoder = audio_encoder
         self.text_tokenizer = AutoTokenizer.from_pretrained(text_tokenizer)
         self.text_encoder = AutoModel.from_pretrained(pretrained_model_name_or_path=text_encoder,config=f"{text_encoder}/config.json")
 
@@ -42,9 +30,8 @@ class TransformerEncoder(nn.Module):
 
     def forward(self,audio,text):
         #extract feature vectors for each modality
-        audio_tokens = self.conv1(audio)
         text_tokens = self.text_tokenizer(text,return_tensors='pt',padding=True,truncation=True).to(audio.device)
-        audio_encoding = self.audio_encoder(audio_tokens)
+        audio_encoding = self.audio_encoder(audio).last_hidden_state
         text_encoding = self.text_encoder(**text_tokens).last_hidden_state
         text_encoding = text_encoding[:,0,:]
         intermediate_fusion_output = torch.cat((text_encoding,audio_encoding),dim=1)
