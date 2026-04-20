@@ -47,7 +47,6 @@ def get_speaker(filepath):
     print(temp[1][0])
     return temp[1][0]
 
-
 def preprocess_logits_for_metrics(logits, labels):
     """
     Original Trainer may have a memory leak. 

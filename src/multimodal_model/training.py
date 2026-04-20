@@ -48,7 +48,7 @@ class MultiModal_Training():
 
     def train_model(self,train_loader):
         total_loss = 0
-        for (image,timestamp,transcript, audio,label) in tqdm(train_loader, total=train_loader):
+        for (image,timestamp,transcript, audio,label) in tqdm(len(train_loader), total=train_loader):
             audio_embedding = self.audio_embedder.audio_embedding(audio_data=audio)
             text_embedding = self.text_embedder.text_embedding(transcript=transcript)
             if audio_embedding != None and text_embedding != None:
@@ -60,6 +60,6 @@ class MultiModal_Training():
                 self.optimizer.zero_grad()
                 prediction = torch.argmax(logits, axis=-1).item()
                 print(f"Prediction: {prediction}, Truth:{label}")
-                
+
 
 

@@ -20,3 +20,6 @@ Discourse label --> related to labels already present --> gives some language an
 calculate a ratio between sentence and time spent on it
 
 
+
+Work on the tickets for AIAI Dataloader
+Get results!!

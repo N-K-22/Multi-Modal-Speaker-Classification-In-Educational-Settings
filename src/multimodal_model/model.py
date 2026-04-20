@@ -38,3 +38,6 @@ class MultiModalClassifier(nn.Module):
 
 #better to connect all resources first to BERT transformers first
 #1-D layer --> CNN --> EARLY FUSION
+
+
+
