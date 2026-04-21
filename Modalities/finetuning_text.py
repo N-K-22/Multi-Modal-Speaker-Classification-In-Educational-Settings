@@ -13,15 +13,13 @@ import subprocess
 # subprocess.run(["pip", "install", "transformers[accelerate]"], check=True)
 # subprocess.run(["pip", "install", "-U", "accelerate"], check=True)
 # subprocess.run(["pip", "install", "-U", "transformers"], check=True)
-
-
 print("All necessary packages are installed")
 print("HERE2")
 import transformers
-import accelerate 
+#import accelerate 
 print(transformers.__version__)
-print(accelerate.__version__)
-from transformers import AutoTokenizer, Trainer, TrainingArguments
+#print(accelerate.__version__)
+from transformers import AutoTokenizer, Trainer, TrainingArguments,AutoModelForSequenceClassification
 import datasets
 import pandas as pd
 from datasets import Dataset, concatenate_datasets
@@ -32,19 +30,13 @@ import evaluate
 from sklearn.metrics import confusion_matrix, ConfusionMatrixDisplay, classification_report, precision_recall_fscore_support
 import torch
 import matplotlib.pyplot as plt
-#uncomment lines below if the library does not exist
 # subprocess.run(["pip", "uninstall", "transformers", "datasets", "huggingface-hub", "tokenizers", "accelerate", "-y"], check=True)
 # subprocess.run(["pip", "install", "--upgrade", "pip", "setuptools", "wheel"], check=True)
 # subprocess.run(["pip", "install", "transformers", "datasets", "huggingface-hub", "accelerate", "tokenizers"], check=True)
 import sys
-import transformers
-import datasets
-import huggingface_hub
-import accelerate
 import random
 import os
 os.environ["CUDA_VISIBLE_DEVICES"] = "0"  # use only GPU 0
-
 
 
 seed = 42
@@ -85,7 +77,6 @@ def display_matrix(true,pred):
     print(f"True Positives (TP): {tp}")
     print(classification_report(true,pred))
 
-from transformers import AutoModelForSequenceClassification
 
 
 def compute_metrics(eval_pred):
@@ -95,7 +86,6 @@ def compute_metrics(eval_pred):
     print("Classification Report: ")
     print(classification_report(true_labels,predictions))
     display_matrix(true_labels,predictions)
-    
     precision, recall, fscore , discard = precision_recall_fscore_support(y_true=true_labels,y_pred=predictions,average='weighted')  ###change the average parameter to micro but highly unlikely since weighted can accint for any possible imbalances
     stats = {"precision": precision, "recall": recall, "f score": fscore}
     print(f"Loss: {np.mean(loss):.4f}")
@@ -120,7 +110,7 @@ def train_evaluate(count,learning_scheduler="reduce_lr_on_plateau",do_train=True
     truth = []
     guess =  []
     # count = 0
-    for i in range((len(filenames)//2),len(filenames)):
+    for i in range((len(filenames)//2),len(filenames)): #only running on the later half of the full data available to see how it performs on downstream task of speakr detection
         df = pd.read_excel(filenames[i],skiprows=0,usecols=['Transcript','Speaker Based On Transcript Labels'])
         list_of_transcripts = df.values.tolist()   
         for index,row in df.iterrows():
@@ -128,11 +118,12 @@ def train_evaluate(count,learning_scheduler="reduce_lr_on_plateau",do_train=True
             true_label = row['Speaker Based On Transcript Labels'] 
             tokens = tokenizer(transcript, return_tensors='pt',truncation=True)
             tokens = {k: v.to(trainer.model.device) for k,v in tokens.items()}
-            with torch.no_grad(): 
+            with torch.no_grad(): #going to map out the outputs of the model to see how to handle things --> was recommended to use sigmoid for binary classification
+                output = trainer.model(**tokens) 
                 sig = torch.nn.Sigmoid()
                 probability = sig(output.logits.squeeze())
-                predicted_class_id = torch.argmax(output.logits, axis=-1).item() 
-                predicted_label = id2label[predicted_class_id] 
+                predicted_class_id = torch.argmax(output.logits, axis=-1).item() # Get predicted class id
+                predicted_label = id2label[predicted_class_id] # Get predicted label
                 truth.append(true_label)
                 guess.append(predicted_label)
     print("Starting Metric Evaluation")
@@ -152,8 +143,7 @@ if __name__ == '__main__':
     print(f"Python: {sys.version}")
     print(f"Transformers: {transformers.__version__}")
     print(f"Datasets: {datasets.__version__}")
-    print(f"HuggingFace Hub: {huggingface_hub.__version__}")
-    print(f"Accelerate: {accelerate.__version__}")
+    #print(f"Accelerate: {accelerate.__version__}")
     print("Tokenizer set up")
     tokenizer = AutoTokenizer.from_pretrained("google-bert/bert-base-uncased")
 
@@ -161,7 +151,7 @@ if __name__ == '__main__':
     print("Loading in components")
     filenames = glob.glob("processed_data/*.xlsx")
 
-    for i in range(len(filenames)//2): 
+    for i in range(len(filenames)//2): #only processing half of the files to get it ready for downstream tasks
         df = pd.read_excel(filenames[i])
         temp_finetuning_dataset.append(Dataset.from_pandas(df)) #converting into a Hugging Face dataset type
 
@@ -220,11 +210,9 @@ if __name__ == '__main__':
                             for optim in list_of_optim:
                                 for learning_scheduler in list_of_learning_scheduler:
                                     if learning_scheduler == "warmup_stable_decay":
-                                        for warmup_step in list_of_warmup_steps:
-                                            for decay_steps in list_num_decay_steps:
-                                                print(f"Model Parameter Tuning Iteration: {count}")
-                                                train_evaluate(count,learning_scheduler=learning_scheduler,do_train=True,do_eval=True,do_predict=True,eval_strategy=eval_strategy,save_strategy=save_strategy,load_best_model_at_end=load_best_model_at_end,per_device_eval_batch_size=16,per_device_train_batch_size=16,weight_decay=weight_decay,num_train_epochs=num_train_epochs,optim=optim,schedule_args={"num_warmup_steps":warmup_step,"num_decay_steps":decay_steps,})
-                                                count+=1
+                                        print(f"Model Parameter Tuning Iteration: {count}")
+                                        train_evaluate(count,learning_scheduler=learning_scheduler,do_train=True,do_eval=True,do_predict=True,eval_strategy=eval_strategy,save_strategy=save_strategy,load_best_model_at_end=load_best_model_at_end,per_device_eval_batch_size=16,per_device_train_batch_size=16,weight_decay=weight_decay,num_train_epochs=num_train_epochs,optim=optim)
+                                        count+=1
                                     else:
                                         print(f"Model Parameter Tuning Iteration: {count}")
                                         train_evaluate(count,learning_scheduler=learning_scheduler,do_train=True,do_eval=True,do_predict=True,eval_strategy=eval_strategy,save_strategy=save_strategy,load_best_model_at_end=load_best_model_at_end,per_device_eval_batch_size=16,per_device_train_batch_size=16,weight_decay=weight_decay,num_train_epochs=num_train_epochs,optim=optim)
