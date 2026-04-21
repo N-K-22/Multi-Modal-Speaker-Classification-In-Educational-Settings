@@ -5,6 +5,8 @@ import numpy as np
 import os
 import random
 import torchaudio
+import glob
+
 seed = 42
 torch.manual_seed(seed)
 np.random.seed(seed)
@@ -15,10 +17,8 @@ torch.backends.cudnn.deterministic = True
 torch.cuda.manual_seed_all(seed)
 
 
-#covnert into MFCCs
-
 class AudioCNN(nn.Module):
-    def __init__(self, num_classes,input_channels,out_channels):
+    def __init__(self, num_classes,input_channels,out_channels,hidden_dim=128):
         super(AudioCNN,self).__init__()
         self.conv = nn.Sequential(
             nn.Conv2d(in_channels=1,out_channels=16,kernel_size=3,padding=1,stride=2),
@@ -29,9 +29,9 @@ class AudioCNN(nn.Module):
         )
         
         self.fc_norm = nn.Sequential(
-            nn.Linear(8192,128),
+            nn.Linear(8192,hidden_dim),
             nn.ReLU(),
-            nn.Linear(128,num_classes),
+            nn.Linear(hidden_dim,num_classes),
         )
         self.classifier = nn.Sigmoid()
 
