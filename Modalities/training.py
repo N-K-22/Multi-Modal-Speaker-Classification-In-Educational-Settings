@@ -26,15 +26,19 @@ class Audio_Training():
         gl_labels = self.get_labels()
         for epoch in range(num_epoch):
             total_loss = 0
-            for audio, label in zip(audio_list,gl_labels):           
-                audio_tensor = self.model.create_spectrogram(audio).to(next(self.model.parameters()).device)
-                label_tensor = torch.tensor([label],dtype=audio_tensor.dtype).to(audio_tensor.device)
-                logits = self.model(audio)
-                loss = self.criterion(logits, label_tensor) #might need to look into possible errors
-                loss.backward()
-                total_loss += loss.detach().item()
-                self.optimizer.step()
-                self.optimizer.zero_grad()
+            for audio_file, label in zip(audio_list,gl_labels):           
+                audio = self.model.create_spectrogram(audio_file)
+                if audio == None:
+                    continue
+                else:
+                    audio_tensor = audio.to(next(self.model.parameters()).device)
+                    label_tensor = torch.tensor([label],dtype=audio_tensor.dtype).to(audio_tensor.device)
+                    logits = self.model(audio)
+                    loss = self.criterion(logits, label_tensor) #might need to look into possible errors
+                    loss.backward()
+                    total_loss += loss.detach().item()
+                    self.optimizer.step()
+                    self.optimizer.zero_grad()
             print(F"EPOCH: {epoch} with Loss: {total_loss}")
         torch.save(self.model.state_dict(),"AudioCNN.pt")
         print("Model saved to AudioCNN.pt")

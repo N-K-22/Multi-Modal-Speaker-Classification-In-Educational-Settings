@@ -4,7 +4,7 @@ import torch.nn.functional as F
 import numpy as np
 import os
 import random
-
+import torchaudio
 seed = 42
 torch.manual_seed(seed)
 np.random.seed(seed)
@@ -37,12 +37,17 @@ class AudioCNN(nn.Module):
 
     def forward(self,audio):
         return self.fc_norm(self.conv(audio))
+    def create_spectrogram(audio_file,sr=22050):
+        try:
+            audio_array, sr = torchaudio.load(audio_file)
+            mel_spectrogram = torchaudio.transforms.MelSpectrogram(sample_rate=sr,n_fft=1024,win_length=None,hop_length=512,n_mels=64)
+            audio_tensor = mel_spectrogram(audio_array)
+            return audio_tensor
+        except:
+            return None
+
+
 
 # Loss Function: Use nn.CrossEntropyLoss() for classification or nn.MSELoss() for regression.
 # Optimizer: Use torch.optim.Adam or SGD to update weights.
 # Training Loop: Iterate through your dataset, perform a forward pass, calculate loss, run loss.backward() to compute gradients, and use optimizer.step() to update the model.
-
-def train():
-    pass
-def evaluate():
-    pass
