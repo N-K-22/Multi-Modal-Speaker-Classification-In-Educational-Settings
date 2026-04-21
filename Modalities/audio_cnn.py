@@ -27,8 +27,7 @@ class AudioCNN(nn.Module):
             nn.ReLU(),
             nn.Flatten()
         )
-
-
+        
         self.classifier = nn.Sequential(
             nn.Linear(8192,128),
             nn.ReLU(),
