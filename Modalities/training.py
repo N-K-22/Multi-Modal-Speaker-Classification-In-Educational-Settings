@@ -14,7 +14,7 @@ class Audio_Training():
         self.device  = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.model = AudioCNN(num_classes=num_classes)
         self.optimizer = torch.optim.SGD(self.model.parameters(), lr=0.01, momentum=0.9)#use sgd
-        self.criterion = nn.BCELoss()
+        self.criterion = nn.CrossEntropyLoss()
         self.guess = []
         self.fine_truth =[]
 
@@ -27,24 +27,31 @@ class Audio_Training():
         return label
 
     def train_model(self,audio_list,num_epoch):
-        gl_labels = self.get_labels()
+        gl_labels = self.get_labels(audio_list)
+        #print(audio_list)
         for epoch in range(num_epoch):
             total_loss = 0
-            for audio_file, label in zip(audio_list,gl_labels):           
-                with torch.no_grad():
-                    audio = self.model.create_spectrogram(audio_file)
-                    if audio == None:
-                        continue
-                    else:
-                        audio_tensor = audio.to(next(self.model.parameters()).device)
-                        label_tensor = torch.tensor([label],dtype=audio_tensor.dtype).to(audio_tensor.device)
-                        logits = self.model(audio)
-                        loss = self.criterion(logits, label_tensor) #might need to look into possible errors
-                        loss.backward()
-                        total_loss += loss.detach().item()
-                        self.optimizer.step()
-                        self.optimizer.zero_grad()
-            print(F"EPOCH: {epoch} with Loss: {total_loss}")
+            count = 0
+            for audio_file, label in zip(audio_list,gl_labels):   
+                if count%10 == 0:
+                    print(f"Iteration {count} of {len(audio_list)}")
+                count+=1
+                audio = self.model.create_spectrogram(str(audio_file))
+                if audio == None:
+                    continue
+                else:
+                    audio_tensor = audio.to(next(self.model.parameters()).device)
+                    label_tensor = torch.tensor([label],dtype=torch.long).to(audio_tensor.device)
+                    logits = self.model(audio_tensor)
+                    #print(f"logits shape: {logits.shape}")        # should be (1, 2)
+                    #print(f"label_tensor shape: {label_tensor.shape}")  # should be (1,)
+                    loss = self.criterion(logits, label_tensor) #might need to look into possible errors
+                    loss.backward()
+                    total_loss += loss.detach().item()
+                    self.optimizer.step()
+                    self.optimizer.zero_grad()
+                
+            print(F"Epoch: {epoch} with Loss: {total_loss}")
         torch.save(self.model.state_dict(),"AudioCNN.pt")
         print("Model saved to AudioCNN.pt")
     def evaluate_model(self,audio_list):
@@ -81,7 +88,6 @@ class Audio_Training():
         print("if predicted is student but actual is student then it is a true negative")
         print("if predicted is student but actual is teacher then it is a false positive")
         tn, fp, fn, tp = confusion_matrix(true,pred).ravel()
-        # Print the results
         print(f"\nTrue Negatives (TN): {tn}")
         print(f"False Positives (FP): {fp}")
         print(f"False Negatives (FN): {fn}")
@@ -97,4 +103,4 @@ if __name__ == "__main__":
     testing_list = list_audio_files[(len(list_audio_files)//2):]
     print("Starting Training")
     trainer.train_model(training_list,15)
-    trainer.evaluate_model()
+    trainer.evaluate_model(testing_list)
