@@ -28,16 +28,21 @@ class AudioCNN(nn.Module):
             nn.Flatten()
         )
         
-        self.classifier = nn.Sequential(
+        self.fc_norm = nn.Sequential(
             nn.Linear(8192,128),
             nn.ReLU(),
             nn.Linear(128,num_classes),
-            nn.Sigmoid()
         )
+        self.classifier = nn.Sigmoid()
 
     def forward(self,audio):
-        return self.classifier(self.conv(audio))
+        return self.fc_norm(self.conv(audio))
 
 # Loss Function: Use nn.CrossEntropyLoss() for classification or nn.MSELoss() for regression.
 # Optimizer: Use torch.optim.Adam or SGD to update weights.
 # Training Loop: Iterate through your dataset, perform a forward pass, calculate loss, run loss.backward() to compute gradients, and use optimizer.step() to update the model.
+
+def train():
+    pass
+def evaluate():
+    pass

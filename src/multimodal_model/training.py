@@ -29,7 +29,7 @@ from src.multimodal_model.model import MultiModalClassifier
 # ```
     
 class MultiModal_Training():
-    def __init__(self):
+    def __init__(self,model):
         self.device  = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
         self.model = MultiModalClassifier(768, 768,2,768).to(self.device)
         self.optimizer = torch.optim.AdamW(self.model.parameters(), lr=1e-4)

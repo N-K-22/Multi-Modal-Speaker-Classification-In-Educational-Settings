@@ -1,3 +1,4 @@
+#if I want more data in the dataset --> look into wav files instead of mp3 files
 import transformers
 print(transformers.__version__)
 from transformers import AutoTokenizer, Wav2Vec2FeatureExtractor
@@ -21,8 +22,11 @@ import random
 import logging
 import sys
 import subprocess
-print("Finished Importing Everything")
 
+print("Finished Importing Everything")
+import warnings
+warnings.filterwarnings("ignore", category=FutureWarning, module="librosa")
+warnings.filterwarnings("ignore", category=UserWarning, module="librosa")
 log_filename = "training_log_audio_SLURM.txt"
 logging.basicConfig(
     level=logging.INFO,
@@ -85,10 +89,22 @@ def get_speaker(filepath):
 def prepare_dataset(filepath):
     try:
         audio_data, sample_rate = librosa.load(filepath)
+        #audio_data, sample_rate = librosa.load(filepath, sr=None, res_type='soxr_hq')
+        #audio_segment = AudioSegment.from_mp3(filepath)
+        #sample_rate = audio_segment.frame_rate
+        #audio_data = np.array(audio_segment.get_array_of_samples(), dtype=np.float32)
+        #audio_data /= np.iinfo(audio_segment.array_type).max  # normalize to [-1, 1]
+
+        #if audio_segment.channels == 2:
+         #   audio_data = audio_data.reshape(-1, 2).mean(axis=1)  # stereo -> mono
+        if len(audio_data) == 0:
+            print(f"[SKIP] Empty audio array: {filepath}")
+            return None
+
         if sample_rate != 22050:
             print(f"Sample rates did not notch: Original SR: {sample_rate}")
             try:
-                audio_array = librosa.resample(audio_data,orig_sr=sample_rate, target_sr=44100)
+                audio_array = librosa.resample(audio_data,orig_sr=sample_rate, target_sr=22050)
             except Exception as e:
                 print(f"[ERROR] {e}")
         else:
@@ -134,16 +150,16 @@ def display_matrix(true,pred):
 
 def get_extractor_model(model_name,audio_feature_extractor):
     if model_name == 'wav2vec2':
-        audio_feature_extractor = Wav2Vec2FeatureExtractor(feature_size=1,sampling_rate=44100,padding_value=0.0,do_normalize=True,return_attention_mask=False)
+        audio_feature_extractor = Wav2Vec2FeatureExtractor(feature_size=1,sampling_rate=22050,padding_value=0.0,do_normalize=True,return_attention_mask=False)
         audio_model = Wav2Vec2ForSequenceClassification.from_pretrained("facebook/wav2vec2-base",num_labels=2, label2id=label2id, id2label=id2label)
     else:
         audio_feature_extractor = AutoTokenizer.from_pretrained(audio_feature_extractor)
         audio_model = AutoModelForAudioClassification.from_pretrained(model_name,num_labels = 2,label2id=label2id, id2label=id2label,ignore_mismatched_sizes=True)
     return audio_feature_extractor, audio_model
 
-def preprocess_function(examples,audio_feature_extractor):
+def preprocess_function(examples):
     audio_arrays = examples["audio"]  # List of audio arrays
-    inputs = audio_feature_extractor(audio_arrays,sampling_rate=44100,max_length=50000,padding=True,  truncation=True)
+    inputs = audio_feature_extractor(audio_arrays,sampling_rate=22050,max_length=50000,padding=True,  truncation=True)
     return { "input_values": inputs["input_values"], "labels": [int(lbl) for lbl in examples["speaker"]]}
 
 def speaker_labeling(dataframe):
@@ -256,50 +272,70 @@ if __name__ == '__main__':
     gpu_id = get_freer_gpu()
     if gpu_id is not None: #more robust error checking
         torch.cuda.set_device(gpu_id)
-
-    audio_files_list = glob.glob("processed_audio/*/*.mp3")
+    audio_files_list = glob.glob("processed_wav/*/*.wav") #update to audio_files_list
+    #audio_files_list = glob.glob("processed_audio/*/*.mp3")
     dataset_dict = []
     print(f"Number of Files: {len(audio_files_list)}")
     count = 0
+    valid = 0
     for i in range(int(len(audio_files_list)/2)):
         value = prepare_dataset(audio_files_list[i])
         if value != None:
             dataset_dict.append(value)
+            valid +=1
+            if valid%10==0:
+                print(f"Valid Files: {valid} out of {int(len(audio_files_list)/2)} ")
         else:
-            count += 1        
+            count += 1
+            if count %10 == 0:
+                print(f"Corrupt Files: {count} out of {int(len(audio_files_list)/2)}")        
     print(f"Number of components: {len(dataset_dict)}")
     print(count)
     label2id = {"TEACHER":0, "STUDENT": 1}
     id2label = {0:"TEACHER", 1:"STUDENT"}
     print(f"Labels : {label2id}")
     print(f"ID: {id2label}")
-    temp_dataset = Dataset.from_list(dataset_dict)
-    final_dataset = temp_dataset.map(preprocess_function, remove_columns=["audio", "speaker","fs"],batched=True)
-    final_dataset = final_dataset.map(speaker_labeling,batched=True)
-    print(final_dataset)
-    print(set(final_dataset['labels']))
-    split = final_dataset.train_test_split(seed=42)
-    print("Training and Testing Components of the dataset are up")
-    audio_train_split = split['train']
-    audio_test_split = split['test']
-    print("Checking that label distribution is proper across the training and testing dataset split")
-    print(f"Training dataset: Teacher(0): {audio_train_split['labels'].count(0)}")
-    print(f"Training dataset: Student(s)(1): {audio_train_split['labels'].count(1)}")
-    print(f"Testing dataset: Teacher(0): {audio_test_split['labels'].count(0)}")
-    print(f"Testing dataset: Student(s)(1): {audio_test_split['labels'].count(1)}")
-    print(f"Total labels: {audio_train_split['labels'].count(0) + audio_train_split['labels'].count(1)+ audio_test_split['labels'].count(0) + audio_test_split['labels'].count(1) }")
-    list_of_metric_for_best_model = ['loss']
-    list_of_eval_strategy = ['epoch',]
-    list_of_save_strategy = ['epoch']
-    list_of_load_best_model_at_end = ['accuracy']
-    list_of_weight_decay =[0.01,0.5,1e-5]
-    list_of_num_epochs = [15,25]
-    list_of_optim = ['sgd']
-    list_of_learning_scheduler = ['reduce_lr_on_plateau']
+    print("Checking array sizes before dataset creation...")
+    #CLAUDE
+    for i, item in enumerate(dataset_dict):
+        size = len(item['audio'])
+        if size > 2_000_000_000:
+            print(f"[OVERFLOW] index {i}, filepath implied, size={size}")
+        elif size > 1_000_000:
+            print(f"[LARGE] index {i}, size={size}")
+
+    print(f"Max array size: {max(len(item['audio']) for item in dataset_dict)}")
+    print(f"Total items: {len(dataset_dict)}")
+    #CLAUDE
     list_model = ["wav2vec2",'facebook/hubert-large-ls960-ft']  
-    count = 0
     for model_name in list_model:
-        audio_feature_extractor, audio_model = get_extractor_model(model_name,audio_feature_extractor) 
+        audio_feature_extractor, audio_model = get_extractor_model(model_name,audio_feature_extractor)
+        temp_dataset = Dataset.from_list(dataset_dict)
+        final_dataset = temp_dataset.map(preprocess_function, remove_columns=["audio", "speaker","fs"],batched=True)
+        final_dataset = final_dataset.map(speaker_labeling,batched=True)
+        print(final_dataset)
+        print(set(final_dataset['labels']))
+        split = final_dataset.train_test_split(seed=42)
+        print("Training and Testing Components of the dataset are up")
+        audio_train_split = split['train']
+        audio_test_split = split['test']
+        print("Checking that label distribution is proper across the training and testing dataset split")
+        print(f"Training dataset: Teacher(0): {audio_train_split['labels'].count(0)}")
+        print(f"Training dataset: Student(s)(1): {audio_train_split['labels'].count(1)}")
+        print(f"Testing dataset: Teacher(0): {audio_test_split['labels'].count(0)}")
+        print(f"Testing dataset: Student(s)(1): {audio_test_split['labels'].count(1)}")
+        print(f"Total labels: {audio_train_split['labels'].count(0) + audio_train_split['labels'].count(1)+ audio_test_split['labels'].count(0) + audio_test_split['labels'].count(1) }")
+        list_of_metric_for_best_model = ['loss']
+        list_of_eval_strategy = ['epoch',]
+        list_of_save_strategy = ['epoch']
+        list_of_load_best_model_at_end = ['accuracy']
+        list_of_weight_decay =[0.01,0.5,1e-5]
+        list_of_num_epochs = [15,25]
+        list_of_optim = ['sgd']
+        list_of_learning_scheduler = ['reduce_lr_on_plateau']
+
+        count = 0
+        
         for metric_for_best_model in list_of_metric_for_best_model:
             for eval_strategy in list_of_eval_strategy:
                 for save_strategy in list_of_save_strategy:
@@ -326,7 +362,7 @@ if __name__ == '__main__':
                                         )
                                         count += 1
                                         
- 
 
-          
-   
+
+        
+
