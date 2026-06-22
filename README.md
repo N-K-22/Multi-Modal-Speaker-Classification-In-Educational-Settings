@@ -1,25 +1,92 @@
-# Set Up
-
-When running this program, for maximum efficiency and limited dependency issues, ensure that you run this with the latest pytorch 
+# Multi-Modal Speaker Classification in Educational Settings
 
 
 
-# What to Run
+> 📄 **Paper:** *Under Construction*
+
+
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+
+---
+
+## Overview
+
+
+
+---
+
+## Installation
+
+### Requirements
+
+- Python 3.8+
+- PyTorch ≥ 1.13 with CUDA
+- Conda (recommended)
+
+### Environment Setup
+
+```bash
+git clone <repo-url>
+cd survey
+
+conda create -n bound python=3.8 -y
+conda activate bound
+
+pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
+pip install einops timm dotmap PyYAML tqdm numpy
+pip install transformers accelerate
+```
+
+---
+
+
+
+---
+
+## Checkpoints
+
+
+---
 
 
 
 
-## Folder Naming
 
-## Data File Naming
+---
+
+### Running Model (no SLURM)
+
+For running and testing the model, call the shell scripts directly:
+
+```bash
+
+```
+
+---
+
+## Results
+
+---
+
+## Repository Structure
 
 
+---
 
-Discourse label --> related to labels already present --> gives some language and time frame  --> can correspond to sentence in exact tab --> use for more precise 
+## Citation
 
-calculate a ratio between sentence and time spent on it
+> **Under Construction** — citation will be added upon paper publication.
 
-
-
-Work on the tickets for AIAI Dataloader
-Get results!!
+```bibtex
+@article{,
+  title   = {},
+  author  = {},
+  journal = {},
+  year    = {}
+}
+```
