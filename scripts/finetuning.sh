@@ -24,6 +24,5 @@ python3 /src/finetuning_audio.py --file "audio_finetuning_logging.txt" --model-i
 
 
 echo ' ------- Multi-Modal Training ------- '
-python3 /src/multimodal_training.py
-
+python3 /src/multimodal_training.py --file "Logging_MM.txt" --debug-status 0 --model-iteration 0 --dataset-directory "" --audio-feature-extractor "facebook/wav2vec2-base-960h" --text-feature-extractor "google-bert/bert-base-uncased" --audio-model-name "wav2vec2_audio_model_17/checkpoint-14310" --text-model-name "trained_model_4"
 

@@ -68,6 +68,7 @@ def train_evaluate(count,learning_scheduler="reduce_lr_on_plateau",do_train=True
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument("-s","--seed",default=42,type=int,help="Defaults to a seed value of 42")
     parser.add_argument("-f","--file",type=str,default="logging.txt",help="Please Include Filename for Logging Outputs Asynchronously")
     parser.add_argument("-c","--model-iteration",type=int,default=0,help="Please Include the Model Iteration as an Integer")
 
@@ -76,7 +77,7 @@ if __name__ == '__main__':
     log_filename = args.file
     count = args.model_iteration
     print("Verifying Proper Environment and Finetuning Set Up for Reproducibility")
-    seed = 42
+    seed = args.seed
     torch.manual_seed(seed)
     np.random.seed(seed)
     random.seed(seed)

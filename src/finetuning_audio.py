@@ -14,14 +14,7 @@ import sys
 import warnings
 import traceback
 import argparse
-
-
-def get_freer_gpu():
-    os.system('nvidia-smi -q -d Memory |grep -A4 GPU|grep Free > tmp')
-    memory_available = [int(x.split()[2]) for x in open('tmp', 'r').readlines()]
-    if not memory_available:
-        return None 
-    return memory_available.index(max(memory_available))
+from src.gpu_storage import get_freer_gpu
 
 def preprocess_logits_for_metrics(logits, labels):
     pred_ids = torch.argmax(logits, dim=-1)
@@ -157,6 +150,7 @@ def train_evaluate(count,audio_feature_extractor,audio_model,train_split,test_sp
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    parser.add_argument("-s","--seed",default=42,type=int,help="Defaults to a seed value of 42")
     parser.add_argument("-f","--file",type=str,default="logging.txt",help="Please Include Filename for Logging Outputs Asynchronously")
     parser.add_argument("-c","--model-iteration",type=int,default=0,help="Please Include the Model Iteration as an Integer")
     parser.add_argument("-d","--dataset-directory",type=str,default="",help="Include Directory as a String Otherwise Defaulting to Other Mechanisms for Dataset Creation")
@@ -170,7 +164,7 @@ if __name__ == '__main__':
 
     logging.basicConfig(level=logging.INFO,format='%(asctime)s - %(message)s',handlers=[logging.FileHandler(log_filename, mode='w'),logging.StreamHandler(sys.stdout)])
     sys.stdout = PrintToLogger(sys.stdout)
-    seed = 42
+    seed = args.seed
     torch.manual_seed(seed)
     np.random.seed(seed)
     random.seed(seed)
