@@ -78,7 +78,7 @@ sh ./finetuning.sh
 | Text Only | 0.79 | 0.81 | 0.79 | 0.77 |
 | Audio Only | 0.62 | 0.67 | 0.66 | 0.59 |
 | **Text + Audio** | **0.82** | **0.82** | **0.83** | **0.82** |
-The \textbf{} bold formatting is converted to Markdown **bold**, and the LaTeX column definitions/borders are replaced with standard Markdown table syntax. Note that Jupyter Markdown doesn't support the \label{} reference, so that's dropped.
+
 
 ---
 
