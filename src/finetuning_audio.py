@@ -5,8 +5,6 @@ from sklearn.metrics import classification_report
 from transformers import Wav2Vec2ForSequenceClassification, TrainingArguments, Trainer, AutoModelForAudioClassification,AutoFeatureExtractor, AutoTokenizer, Wav2Vec2FeatureExtractor
 import librosa
 import torch
-from src.metrics import display_matrix, compute_metrics
-from src.terminal_tracking import PrintToLogger
 import os
 import random
 import logging
@@ -14,7 +12,10 @@ import sys
 import warnings
 import traceback
 import argparse
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', )))  
 from src.gpu_storage import get_freer_gpu
+from src.metrics import display_matrix, compute_metrics
+from src.terminal_tracking import PrintToLogger
 
 def preprocess_logits_for_metrics(logits, labels):
     pred_ids = torch.argmax(logits, dim=-1)

@@ -7,15 +7,17 @@ import numpy as np
 import torch
 import random
 import os
-from src.terminal_tracking import PrintToLogger
-from src.metrics import display_matrix, compute_metrics
 import logging
 import sys
 import argparse
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', )))
+from src.terminal_tracking import PrintToLogger
+from src.metrics import display_matrix, compute_metrics
 
 
 
-def create_tokens(dataframe): #create tokenizer set up
+
+def create_tokens(dataframe): 
     return tokenizer(dataframe['Transcript'], padding = 'max_length',truncation=True)
 
 def speaker_labeling(dataframe): 

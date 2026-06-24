@@ -12,6 +12,7 @@ import librosa
 import pandas as pd
 import noisereduce as nr
 import logging
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..', )))
 from src.metrics import display_matrix
 from src.multimodal_model import TransformerMultiModal
 from src.gpu_storage import get_freer_gpu
