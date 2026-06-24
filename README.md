@@ -11,7 +11,14 @@
 ## Table of Contents
 
 - [Overview](#overview)
-
+- [Installation] (#installation)
+- [Requirement] ()
+- [Environment Setup]
+- [Checkpoints]
+- [Running Model (no SLURM)]
+- [Results]
+- [Repository Structure]
+- [Citation]
 ---
 
 ## Overview
@@ -22,13 +29,13 @@
 
 ## Installation
 
-### Requirements
+## Requirements
 
 - Python 3.8+
 - PyTorch ≥ 1.13 with CUDA
 - Conda (recommended)
 
-### Environment Setup
+## Environment Setup
 
 ```bash
 git clone <repo-url>
@@ -59,7 +66,7 @@ pip install transformers accelerate
 
 ---
 
-### Running Model (no SLURM)
+## Running Model (no SLURM)
 
 For running and testing the model, call the shell scripts directly:
 
