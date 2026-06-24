@@ -13,6 +13,7 @@ import logging
 import sys
 import warnings
 import traceback
+import argparse
 
 
 def get_freer_gpu():
@@ -155,10 +156,18 @@ def train_evaluate(count,audio_feature_extractor,audio_model,train_split,test_sp
 
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-f","--file",type=str,default="logging.txt",help="Please Include Filename for Logging Outputs Asynchronously")
+    parser.add_argument("-c","--model-iteration",type=int,default=0,help="Please Include the Model Iteration as an Integer")
+    parser.add_argument("-d","--dataset-directory",type=str,default="",help="Include Directory as a String Otherwise Defaulting to Other Mechanisms for Dataset Creation")
+    args = parser.parse_args()
+    log_filename = args.file
+    model_iteration = args.model_iteration
+    filepath = args.dataset_directory
+
     warnings.filterwarnings("ignore", category=FutureWarning, module="librosa")
     warnings.filterwarnings("ignore", category=UserWarning, module="librosa")
-    log_filename = "finetuning_audio_log.txt"
-    filepath = ""
+
     logging.basicConfig(level=logging.INFO,format='%(asctime)s - %(message)s',handlers=[logging.FileHandler(log_filename, mode='w'),logging.StreamHandler(sys.stdout)])
     sys.stdout = PrintToLogger(sys.stdout)
     seed = 42
@@ -227,7 +236,6 @@ if __name__ == '__main__':
         print(f"          Total labels: {audio_train_split['labels'].count(0) + audio_train_split['labels'].count(1)+ audio_test_split['labels'].count(0) + audio_test_split['labels'].count(1) }")
         
 
-        count = 15
         
         for metric_for_best_model in list_of_metric_for_best_model:
             for eval_strategy in list_of_eval_strategy:
@@ -237,7 +245,7 @@ if __name__ == '__main__':
                             for num_train_epochs in list_of_num_epochs:
                                 for optim in list_of_optim:
                                     for learning_scheduler in list_of_learning_scheduler:
-                                        print(f"Model Parameter Tuning Iteration: {count}")
-                                        train_evaluate(count=count,audio_feature_extractor=audio_feature_extractor,audio_model=audio_model,train_split=audio_train_split,test_split=audio_test_split,learning_scheduler=learning_scheduler,eval_strategy=eval_strategy,save_strategy=save_strategy,load_best_model_at_end=load_best_model_at_end,per_device_eval_batch_size=4,per_device_train_batch_size=4,num_train_epochs=num_train_epochs,optim=optim,)
+                                        print(f"Model Parameter Tuning Iteration: {model_iteration}")
+                                        train_evaluate(count=model_iteration,audio_feature_extractor=audio_feature_extractor,audio_model=audio_model,train_split=audio_train_split,test_split=audio_test_split,learning_scheduler=learning_scheduler,eval_strategy=eval_strategy,save_strategy=save_strategy,load_best_model_at_end=load_best_model_at_end,per_device_eval_batch_size=4,per_device_train_batch_size=4,num_train_epochs=num_train_epochs,optim=optim,)
                                         count += 1
                                         

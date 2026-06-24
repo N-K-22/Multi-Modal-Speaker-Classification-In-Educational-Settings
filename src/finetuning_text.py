@@ -11,6 +11,8 @@ from src.terminal_tracking import PrintToLogger
 from src.metrics import display_matrix, compute_metrics
 import logging
 import sys
+import argparse
+
 
 
 def create_tokens(dataframe): #create tokenizer set up
@@ -65,7 +67,14 @@ def train_evaluate(count,learning_scheduler="reduce_lr_on_plateau",do_train=True
 
 
 if __name__ == '__main__':
-    #TODO: MAKE the filename and count variable to track which model iteration to be more robust
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-f","--file",type=str,default="logging.txt",help="Please Include Filename for Logging Outputs Asynchronously")
+    parser.add_argument("-c","--model-iteration",type=int,default=0,help="Please Include the Model Iteration as an Integer")
+
+    args = parser.parse_args()
+
+    log_filename = args.file
+    count = args.model_iteration
     print("Verifying Proper Environment and Finetuning Set Up for Reproducibility")
     seed = 42
     torch.manual_seed(seed)
@@ -77,7 +86,7 @@ if __name__ == '__main__':
     torch.cuda.manual_seed_all(seed)
     os.environ["CUDA_VISIBLE_DEVICES"] = "0"  # use only GPU 0
     
-    log_filename = "text_finetuning_log.txt"
+    
     sys.stdout = PrintToLogger(sys.stdout)
     logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(message)s',handlers=[logging.FileHandler(log_filename, mode='w'),logging.StreamHandler(sys.stdout)])
     print("[TOKENIZER] Tokenizer set up")
@@ -122,7 +131,6 @@ if __name__ == '__main__':
     print(f"          Total labels: {train_split['labels'].count(0) + train_split['labels'].count(1)+ test_split['labels'].count(0) +test_split['labels'].count(1) }")
 
     print("[MODEL] Setting up evaluation metrics")
-    count = 0 #
     list_of_metric_for_best_model = ['loss']
     list_of_eval_strategy = ['epoch',]
     list_of_save_strategy = ['epoch']
