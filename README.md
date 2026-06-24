@@ -11,6 +11,14 @@
 ## Table of Contents
 
 - [Overview](#overview)
+- [Installation](#installation)
+- [Requirement](#requirements)
+- [Environment Setup](#environment-setup)
+- [Checkpoints](#checkpoints)
+- [Running Model (no SLURM)](#running-model-no-slurm)
+- [Results](#results)
+- [Repository Structure](#repository-structure)
+- [Citation](#citation)
 
 ---
 
@@ -21,27 +29,25 @@
 ---
 
 ## Installation
+---
 
-### Requirements
+---
+## Requirements
 
 - Python 3.8+
 - PyTorch ≥ 1.13 with CUDA
 - Conda (recommended)
 
-### Environment Setup
+---
+## Environment Setup
 
 ```bash
 git clone <repo-url>
-cd survey
+cd Speaker-Classification-MultiModal-Approach
+conda create -n env --file requirements.txt python=3.83.13.12 -y
+conda activate env
 
-conda create -n bound python=3.8 -y
-conda activate bound
-
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu118
-pip install einops timm dotmap PyYAML tqdm numpy
-pip install transformers accelerate
 ```
-
 ---
 
 
@@ -59,7 +65,7 @@ pip install transformers accelerate
 
 ---
 
-### Running Model (no SLURM)
+## Running Model (no SLURM)
 
 For running and testing the model, call the shell scripts directly:
 
