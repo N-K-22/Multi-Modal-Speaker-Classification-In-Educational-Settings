@@ -51,6 +51,7 @@ shiboken6==6.10.2
 six
 statsmodels
 threadpoolctl
+torch
 tornado
 tqdm
 truststore
