@@ -5,8 +5,8 @@ from sklearn.metrics import classification_report
 from transformers import Wav2Vec2ForSequenceClassification, TrainingArguments, Trainer, AutoModelForAudioClassification,AutoFeatureExtractor, AutoTokenizer, Wav2Vec2FeatureExtractor
 import librosa
 import torch
-from metrics import display_matrix, compute_metrics
-from terminal_tracking import PrintToLogger
+from src.metrics import display_matrix, compute_metrics
+from src.terminal_tracking import PrintToLogger
 import os
 import random
 import logging

@@ -7,8 +7,8 @@ import numpy as np
 import torch
 import random
 import os
-from terminal_tracking import PrintToLogger
-from metrics import display_matrix, compute_metrics
+from src.terminal_tracking import PrintToLogger
+from src.metrics import display_matrix, compute_metrics
 import logging
 import sys
 
