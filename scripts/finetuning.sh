@@ -22,6 +22,7 @@ python3 /src/finetuning_text.py --file "text_finetuning_logging.txt" --model-ite
 echo ' ------- Running Audio Finetuning ------- '
 python3 /src/finetuning_audio.py --file "audio_finetuning_logging.txt" --model-iteration 0 --dataset-directory ""
 
+
 echo ' ------- Multi-Modal Training ------- '
 python3 /src/multimodal_training.py
 
