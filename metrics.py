@@ -3,6 +3,18 @@ import numpy as np
 import matplotlib.pyplot as plt
 
 
+def compute_metrics(eval_pred):
+    pred, true_labels, loss = eval_pred
+    print(f"Loss: {np.mean(loss):.4}")
+    predictions = np.argmax(pred, axis=-1)
+    print("Classification Report: ")
+    print(classification_report(true_labels,predictions)) 
+    display_matrix(true_labels,predictions) 
+    precision, recall, fscore , __  = precision_recall_fscore_support(y_true=true_labels,y_pred=predictions,average='weighted',zero_division=1)  ###change the average parameter to micro but highly unlikely since weighted can accint for any possible imbalances
+    stats = {"precision": precision, "recall": recall, "f score": fscore}
+    print(f"Accumulated Stats Summary for Audio: \n {stats}")
+    return stats
+
 def display_matrix(true,pred):
     plt.figure(figsize=(4,3))
     print("Visualization Begins")

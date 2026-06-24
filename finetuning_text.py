@@ -1,18 +1,14 @@
-import accelerate 
 from transformers import AutoTokenizer, Trainer, TrainingArguments, AutoModelForSequenceClassification
 import pandas as pd
-from sklearn.metrics import classification_report, precision_recall_fscore_support
+from sklearn.metrics import classification_report
 from datasets import Dataset, concatenate_datasets
 import glob
-from sklearn.model_selection import train_test_split
 import numpy as np
-import evaluate
 import torch
-import huggingface_hub
 import random
 import os
 from terminal_tracking import PrintToLogger
-from metrics import display_matrix
+from metrics import display_matrix, compute_metrics
 import logging
 import sys
 
@@ -24,17 +20,6 @@ def speaker_labeling(dataframe):
     return {'labels' : [label for label in dataframe['Speaker Based On Transcript Labels']]}
 
 
-def compute_metrics(eval_pred):
-    logits, true_labels, loss = eval_pred
-    predictions = np.argmax(logits, axis=-1)
-    print("Classification Report: ")
-    print(classification_report(true_labels,predictions))
-    display_matrix(true_labels,predictions)
-    precision, recall, fscore , __ = precision_recall_fscore_support(y_true=true_labels,y_pred=predictions,average='weighted')  ###change the average parameter to micro but highly unlikely since weighted can accint for any possible imbalances
-    stats = {"precision": precision, "recall": recall, "f score": fscore}
-    print(f"Loss: {np.mean(loss):.4f}")
-    print(f"Accumulated Stats Summary: \n {stats}")
-    return stats
 
 def train_evaluate(count,learning_scheduler="reduce_lr_on_plateau",do_train=True,do_eval=True,do_predict=True,eval_strategy='epoch',save_strategy='epoch',load_best_model_at_end='accuracy',per_device_eval_batch_size=16,per_device_train_batch_size=16,weight_decay=0.01,num_train_epochs=15,optim='sgd',schedule_args=None):
     if schedule_args == None:
