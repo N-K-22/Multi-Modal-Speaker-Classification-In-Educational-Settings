@@ -15,5 +15,6 @@ class PrintToLogger:
 
     def flush(self):
         self.original_stdout.flush()
+
     def isatty(self):
         return self.original_stdout.isatty()
